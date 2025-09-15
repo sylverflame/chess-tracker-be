@@ -1,14 +1,19 @@
 import express, { json, NextFunction, Request, Response } from "express";
 import { config } from "dotenv";
-import puppeteer from "puppeteer";
 import BrowserManager from "./BrowserManager";
+import cors from "cors";
+import helmet from "helmet";
 
 config();
 
 const app = express();
-app.use(json());
 const PORT = process.env.PORT;
 const browserManager = new BrowserManager();
+
+// Middlewares
+app.use(cors());
+app.use(json());
+app.use(helmet());
 
 const sleep = (ms: number) => {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -51,6 +56,7 @@ app.get("/test", async (req: Request, res: Response, next: NextFunction) => {
   }
 });
 
+// For invalid routes and methods
 app.use((req: Request, res: Response) => {
   res.status(404).json({ error: "Not Found!" });
 });
