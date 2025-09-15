@@ -1,8 +1,10 @@
 import puppeteer, { Browser, Page } from "puppeteer";
 
+type TabID = string;
+
 class BrowserManager {
   private browser: Browser | null;
-  private tabs: Map<string, Page>;
+  private tabs: Map<TabID, Page>;
 
   constructor() {
     this.browser = null;
@@ -26,7 +28,7 @@ class BrowserManager {
     return true;
   };
 
-  openTab = async (tabId: string, url: string): Promise<string[]> => {
+  openTab = async (tabId: TabID, url: string): Promise<TabID[]> => {
     if (!this.browser) {
       this.browser = await puppeteer.launch({ headless: false });
     }
@@ -36,7 +38,7 @@ class BrowserManager {
     return this.getTabsList();
   };
 
-  closeTab = async (tabId: string): Promise<string[]> => {
+  closeTab = async (tabId: TabID): Promise<TabID[]> => {
     let tabToClose = this.tabs.get(tabId);
     if (!tabToClose) {
       return this.getTabsList();
@@ -46,11 +48,11 @@ class BrowserManager {
     return this.getTabsList();
   };
 
-  getTab = (tabId: string): Page | undefined => {
+  getTab = (tabId: TabID): Page | undefined => {
     return this.tabs.get(tabId);
   };
 
-  gotoUrl = async (tabId: string, url: string) => {
+  gotoUrl = async (tabId: TabID, url: string) => {
     let tab = this.tabs.get(tabId);
     if (!tab) {
       return;
@@ -58,7 +60,7 @@ class BrowserManager {
     await tab.goto(url);
   };
 
-  private getTabsList = (): string[] => {
+  private getTabsList = (): TabID[] => {
     let openTabs = this.tabs.keys();
     return Array.from(openTabs);
   };

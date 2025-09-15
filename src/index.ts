@@ -19,7 +19,7 @@ const sleep = (ms: number) => {
   return new Promise((resolve) => setTimeout(resolve, ms));
 };
 
-app.get("/test", async (req: Request, res: Response, next: NextFunction) => {
+app.get("/test-1", async (req: Request, res: Response, next: NextFunction) => {
   try {
     // Open Browser
     await browserManager.openBrowser();
@@ -51,6 +51,13 @@ app.get("/test", async (req: Request, res: Response, next: NextFunction) => {
     await browserManager.closeBrowser();
 
     res.status(200).json({ message: "Success!" });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.use("/test-2", (req: Request, res: Response, next: NextFunction) => {
+  try {
   } catch (error) {
     next(error);
   }
