@@ -13,7 +13,7 @@ class BrowserManager {
 
   openBrowser = async (): Promise<boolean> => {
     if (!this.browser) {
-      this.browser = await puppeteer.launch({ headless: false });
+      this.browser = await puppeteer.launch({ headless: true });
       return true;
     }
     return false;
@@ -25,15 +25,29 @@ class BrowserManager {
     }
     await this.browser?.close();
     this.browser = null;
+    this.tabs.clear();
     return true;
   };
 
   openTab = async (tabId: TabID, url: string): Promise<Page> => {
     if (!this.browser) {
-      this.browser = await puppeteer.launch({ headless: false });
+      this.browser = await puppeteer.launch({ headless: true });
     }
     let tab = await this.browser.newPage();
-    await tab.goto(url);
+    // Images are not loaded
+    await tab.setRequestInterception(true);
+    tab.on("request", (req) => {
+      if (
+        // req.resourceType() == "stylesheet" ||
+        req.resourceType() == "font" ||
+        req.resourceType() == "image"
+      ) {
+        req.abort();
+      } else {
+        req.continue();
+      }
+    });
+    await tab.goto(url, { waitUntil: "networkidle2" });
     await tab.setUserAgent(
       "Mozilla/5.0 (Windows NT 6.3; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.162 Safari/537.36"
     );
@@ -66,6 +80,11 @@ class BrowserManager {
   private getTabsList = (): TabID[] => {
     let openTabs = this.tabs.keys();
     return Array.from(openTabs);
+  };
+
+  getBrowserState = () => {
+    const tabs = this.getTabsList();
+    return tabs;
   };
 }
 
