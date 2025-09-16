@@ -28,14 +28,17 @@ class BrowserManager {
     return true;
   };
 
-  openTab = async (tabId: TabID, url: string): Promise<TabID[]> => {
+  openTab = async (tabId: TabID, url: string): Promise<Page> => {
     if (!this.browser) {
       this.browser = await puppeteer.launch({ headless: false });
     }
     let tab = await this.browser.newPage();
     await tab.goto(url);
+    await tab.setUserAgent(
+      "Mozilla/5.0 (Windows NT 6.3; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.162 Safari/537.36"
+    );
     this.tabs.set(tabId, tab);
-    return this.getTabsList();
+    return tab;
   };
 
   closeTab = async (tabId: TabID): Promise<TabID[]> => {
