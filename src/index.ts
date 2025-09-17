@@ -7,6 +7,10 @@ import browserRouter from "./v1/routes/browser.route";
 import gameRouter from "./v1/routes/game.route";
 import BrowserManager from "./BrowserManager";
 import { testRouter } from "./v1/routes/test.route";
+import {
+  globalErrorHandler,
+  invalidRouteHandler,
+} from "./v1/middlewares/errorHandler";
 
 config();
 
@@ -22,24 +26,16 @@ app.use(helmet());
 // Initialize
 export const browserManager = new BrowserManager();
 
+// Routes
 app.use("/api/v1/game/", gameRouter);
 app.use("/api/v1/browser/", browserRouter);
 app.use("/api/v1/test", testRouter);
 
 // For invalid routes and methods
-app.use((req: Request, res: Response) => {
-  res.status(404).json({ error: "Not Found!", data: req.url });
-});
+app.use(invalidRouteHandler);
 
 // Error Handler
-app.use((err: any, req: Request, res: Response, next: NextFunction) => {
-  if (err instanceof SyntaxError) {
-    res.status(400).json({ error: "Bad Request!" });
-    return;
-  }
-  res.status(500).json({ error: (err as any).message });
-  return;
-});
+app.use(globalErrorHandler);
 
 app.listen(PORT, () => {
   console.log("Listening on port", PORT);

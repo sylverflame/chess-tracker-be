@@ -2,6 +2,12 @@ import { NextFunction, Request, Response } from "express";
 import { browserManager } from "../..";
 import Chesscom from "../../Chesscom";
 import { sleep } from "../../common/helperFunctions";
+import {
+  BadRequestError,
+  InternalServerError,
+  NotFoundError,
+} from "../../utils/classes/Errors";
+import { ErrorCodes, Status, SuccessCodes } from "../../utils/errorCodes";
 
 export const trackGame = async (
   req: Request,
@@ -9,17 +15,21 @@ export const trackGame = async (
   next: NextFunction
 ) => {
   const { game } = req.query;
-  if (!game) {
-    res.status(400).json({ error: "Bad Request!" });
-    return;
-  }
-
-  if (browserManager.getBrowserState().includes(game as string)) {
-    res.redirect(`getStatus?game=${game}`);
-    return;
-  }
 
   try {
+    if (!game) {
+      throw new BadRequestError(ErrorCodes.ERR_009);
+    }
+
+    if (!process.env.LOGINID || !process.env.LOGINPASSWORD) {
+      throw new InternalServerError(ErrorCodes.ERR_011);
+    }
+
+    if (browserManager.getBrowserState().includes(game as string)) {
+      res.redirect(`getStatus?game=${game}`);
+      return;
+    }
+
     // Open Browser & tab
     await browserManager.openBrowser();
 
@@ -29,10 +39,6 @@ export const trackGame = async (
         "login-tab",
         "https://www.chess.com/login"
       );
-
-      if (!process.env.LOGINID || !process.env.LOGINPASSWORD) {
-        throw new Error("Login credentials not set.");
-      }
 
       await loginTab.locator("#login-username").fill(process.env.LOGINID);
       await loginTab.locator("#login-password").fill(process.env.LOGINPASSWORD);
@@ -63,12 +69,15 @@ export const getGameStatus = async (
   next: NextFunction
 ) => {
   const { game, reload } = req.query;
+
   try {
+    if (!game) {
+      throw new BadRequestError(ErrorCodes.ERR_009);
+    }
     // Get tab
     const tab = browserManager.getTab(game as string);
     if (!tab) {
-      res.status(404).json({ message: "No game found!" });
-      return;
+      throw new NotFoundError(ErrorCodes.ERR_010);
     }
 
     if (reload) {
@@ -108,7 +117,9 @@ export const getGameStatus = async (
       );
       return { ...details, score, result };
     });
-    res.status(200).json({ message: "Success!", data });
+    res
+      .status(Status.Success)
+      .json({ message: SuccessCodes.SUCCESS_003, data });
   } catch (error) {
     next(error);
   }
