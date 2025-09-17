@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { browserManager } from "../..";
-import Chesscom from "../../Chesscom";
+import Chesscom from "../classes/Chesscom";
 import { sleep } from "../../common/helperFunctions";
 import {
   BadRequestError,

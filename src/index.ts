@@ -5,7 +5,7 @@ import status from "express-status-monitor";
 import helmet from "helmet";
 import browserRouter from "./v1/routes/browser.route";
 import gameRouter from "./v1/routes/game.route";
-import BrowserManager from "./BrowserManager";
+import BrowserManager from "./v1/classes/BrowserManager";
 import { testRouter } from "./v1/routes/test.route";
 import {
   globalErrorHandler,

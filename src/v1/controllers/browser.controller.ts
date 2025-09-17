@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import Chesscom from "../../Chesscom";
+import Chesscom from "../classes/Chesscom";
 import { browserManager } from "../..";
 
 export const getBrowserState = (req: Request, res: Response) => {
