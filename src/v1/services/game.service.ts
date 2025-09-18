@@ -82,6 +82,14 @@ export const gameServices = {
         };
       });
 
+      // let moveCount =
+      //   document
+      //     .querySelector(".timestamps-with-base-time > div:nth-last-child(1)")
+      //     ?.getAttribute("data-whole-move-number") ??
+      //   document
+      //     .querySelector(".timestamps-with-base-time > div:nth-last-child(2)")
+      //     ?.getAttribute("data-whole-move-number");
+
       let result = getInnerText(".game-over-header-header")?.replace("\n", " ");
 
       const score = getInnerText(

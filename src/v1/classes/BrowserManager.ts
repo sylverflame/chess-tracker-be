@@ -1,4 +1,7 @@
-import puppeteer, { Browser, Page } from "puppeteer";
+import { Browser, Page } from "puppeteer";
+// import puppeteer from "puppeteer";
+import puppeteer from "puppeteer-extra";
+import StealthPlugin from "puppeteer-extra-plugin-stealth";
 
 type TabID = string;
 
@@ -13,6 +16,7 @@ class BrowserManager {
 
   openBrowser = async (): Promise<boolean> => {
     if (!this.browser) {
+      puppeteer.use(StealthPlugin());
       this.browser = await puppeteer.launch({ headless: true });
       return true;
     }
