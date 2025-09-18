@@ -21,10 +21,10 @@ export const trackGame = async (
       throw new InternalServerError(ErrorCodes.ERR_011);
     }
     await gameServices.trackGame(game as string);
-    res.redirect(`getStatus?game=${game}`);
+    next();
   } catch (error) {
     if (error instanceof RedirectAPIError) {
-      res.redirect(error.message);
+      next();
       return;
     }
     next(error);
@@ -37,7 +37,6 @@ export const getGameStatus = async (
   next: NextFunction
 ) => {
   const { game, reload } = req.query;
-
   try {
     if (!game) {
       throw new BadRequestError(ErrorCodes.ERR_009);
