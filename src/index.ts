@@ -1,19 +1,16 @@
 import cors from "cors";
 import { config } from "dotenv";
-import express, { json, NextFunction, Request, Response } from "express";
+import express, { json } from "express";
 import status from "express-status-monitor";
 import helmet from "helmet";
-import browserRouter from "./v1/routes/browser.route";
-import gameRouter from "./v1/routes/game.route";
-import BrowserManager from "./v1/classes/BrowserManager";
-import { testRouter } from "./v1/routes/test.route";
-import {
-  globalErrorHandler,
-  invalidRouteHandler,
-} from "./v1/middlewares/errorHandler";
 import { validateEnv } from "./config/env";
 import { InternalServerError } from "./utils/classes/Errors";
+import BrowserManager from "./v1/classes/BrowserManager";
+import { globalErrorHandler, invalidRouteHandler } from "./v1/middlewares/errorHandler";
 import { validateEnvMW } from "./v1/middlewares/validateEnv.middleware";
+import browserRouter from "./v1/routes/browser.route";
+import gameRouter from "./v1/routes/game.route";
+import { testRouter } from "./v1/routes/test.route";
 config();
 
 export let startupError: InternalServerError | null;

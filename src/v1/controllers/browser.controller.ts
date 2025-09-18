@@ -7,11 +7,7 @@ export const getBrowserState = (req: Request, res: Response) => {
   res.status(200).json({ data: state });
 };
 
-export const resetBrowser = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
+export const resetBrowser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     await browserManager.closeBrowser();
     Chesscom.setisLoggedIn(false);

@@ -2,11 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { browserManager } from "../..";
 import { sleep } from "../../common/helperFunctions";
 
-export const testBrowser = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
+export const testBrowser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     // Open Browser
     await browserManager.openBrowser();
@@ -24,10 +20,7 @@ export const testBrowser = async (
 };
 
 const botTest = async () => {
-  const links = [
-    "https://fingerprint.com/products/bot-detection/",
-    "https://bot.sannysoft.com/",
-  ];
+  const links = ["https://fingerprint.com/products/bot-detection/", "https://bot.sannysoft.com/"];
 
   for (let i = 0; i < links.length; i++) {
     let tab = await browserManager.openTab(`test-${i}`, links[i]);
