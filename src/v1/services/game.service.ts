@@ -1,4 +1,4 @@
-import { browserManager } from "../..";
+import { browserManager, env } from "../..";
 import { sleep } from "../../common/helperFunctions";
 import {
   InternalServerError,
@@ -29,17 +29,13 @@ export const gameServices = {
     await tab.locator("#board-layout-sidebar div.cc-switch-button").click();
   },
   async chessComLogin() {
-    // Also checked in the controller - that is to avoid opening the browser unnecessarily
-    if (!process.env.LOGINID || !process.env.LOGINPASSWORD) {
-      throw new InternalServerError(ErrorCodes.ERR_011);
-    }
     const loginTab = await browserManager.openTab(
       "login-tab",
       "https://www.chess.com/login"
     );
 
-    await loginTab.locator("#login-username").fill(process.env.LOGINID);
-    await loginTab.locator("#login-password").fill(process.env.LOGINPASSWORD);
+    await loginTab.locator("#login-username").fill(env.CHESSCOM_LOGINID);
+    await loginTab.locator("#login-password").fill(env.CHESSCOM_LOGINPASSWORD);
     await loginTab.locator("#onetrust-accept-btn-handler").click();
     await sleep(1000);
     await loginTab.evaluate(() => {

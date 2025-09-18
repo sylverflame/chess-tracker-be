@@ -17,9 +17,6 @@ export const trackGame = async (
     if (!game) {
       throw new BadRequestError(ErrorCodes.ERR_009);
     }
-    if (!process.env.LOGINID || !process.env.LOGINPASSWORD) {
-      throw new InternalServerError(ErrorCodes.ERR_011);
-    }
     await gameServices.trackGame(game as string);
     next();
   } catch (error) {

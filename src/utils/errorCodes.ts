@@ -19,7 +19,7 @@ export enum ErrorCodes {
   ERR_008 = "ERR_008: JWT secret key not available",
   ERR_009 = "ERR_009: Invalid query parameters",
   ERR_010 = "ERR_010: No game found",
-  ERR_011 = "ERR_011: Chesscom Login credentials not available",
+  ERR_011 = "ERR_011: Missing environment variables",
 }
 
 export enum SuccessCodes {

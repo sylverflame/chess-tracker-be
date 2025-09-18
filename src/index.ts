@@ -11,8 +11,18 @@ import {
   globalErrorHandler,
   invalidRouteHandler,
 } from "./v1/middlewares/errorHandler";
-
+import { validateEnv } from "./config/env";
+import { InternalServerError } from "./utils/classes/Errors";
+import { validateEnvMW } from "./v1/middlewares/validateEnv.middleware";
 config();
+
+export let startupError: InternalServerError | null;
+export let env: Record<string, string>;
+try {
+  env = validateEnv();
+} catch (error) {
+  startupError = error as InternalServerError;
+}
 
 const app = express();
 const PORT = process.env.PORT;
@@ -27,6 +37,7 @@ app.use(helmet());
 export const browserManager = new BrowserManager();
 
 // Routes
+app.use("/", validateEnvMW);
 app.use("/api/v1/game/", gameRouter);
 app.use("/api/v1/browser/", browserRouter);
 app.use("/api/v1/test", testRouter);
