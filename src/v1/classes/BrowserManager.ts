@@ -52,9 +52,7 @@ class BrowserManager {
       }
     });
     await tab.goto(url, { waitUntil: "networkidle2" });
-    await tab.setUserAgent(
-      "Mozilla/5.0 (Windows NT 6.3; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.162 Safari/537.36"
-    );
+    await tab.setUserAgent("Mozilla/5.0 (Windows NT 6.3; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.162 Safari/537.36");
     this.tabs.set(tabId, tab);
     return tab;
   };

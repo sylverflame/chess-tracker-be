@@ -1,12 +1,24 @@
 import { browserManager, env } from "../..";
 import { sleep } from "../../common/helperFunctions";
-import {
-  InternalServerError,
-  NotFoundError,
-  RedirectAPIError,
-} from "../../utils/classes/Errors";
+import { NotFoundError, RedirectAPIError } from "../../utils/classes/Errors";
 import { ErrorCodes } from "../../utils/errorCodes";
 import Chesscom from "../classes/Chesscom";
+
+type Player = "White" | "Black";
+type PlayerDetails = {
+  username: string;
+  rating: string;
+  title: string;
+  player: Player;
+};
+
+type GameStatus = {
+  players: PlayerDetails[];
+  totalMoves?: string | null;
+  currentTurn: Player;
+  score: string;
+  result?: string;
+};
 
 export const gameServices = {
   async trackGame(game: string) {
@@ -26,28 +38,28 @@ export const gameServices = {
     // Open game tab
     const tab = await browserManager.openTab(game, game);
     // Turn on analysis bar
+    await tab.locator("#board-layout-sidebar div.cc-switch-button").wait();
     await tab.locator("#board-layout-sidebar div.cc-switch-button").click();
+    await tab.locator("#board-layout-evaluation span.evaluation-bar-score").wait();
+    await sleep(2000);
   },
   async chessComLogin() {
-    const loginTab = await browserManager.openTab(
-      "login-tab",
-      "https://www.chess.com/login"
-    );
+    const loginTab = await browserManager.openTab("login-tab", "https://www.chess.com/login");
 
-    await loginTab.locator("#login-username").fill(env.CHESSCOM_LOGINID);
-    await loginTab.locator("#login-password").fill(env.CHESSCOM_LOGINPASSWORD);
     await loginTab.locator("#onetrust-accept-btn-handler").click();
-    await sleep(1000);
-    await loginTab.evaluate(() => {
-      let ele = document.querySelector("#login");
-      (ele as HTMLElement).click();
-    });
+    await sleep(1000 + Math.random() * 100);
+    await loginTab.locator("#login-username").fill(env.CHESSCOM_LOGINID);
+    await sleep(1000 + Math.random() * 100);
+    await loginTab.locator("#login-password").fill(env.CHESSCOM_LOGINPASSWORD);
+    await sleep(1000 + Math.random() * 100);
+    await loginTab.locator("#login").click();
     Chesscom.setisLoggedIn(true);
     await sleep(2000);
   },
-  async getGameStatus(game: string, reload: string) {
-    // Get the game tab
+
+  async getGameStatus(game: string, reload: string): Promise<GameStatus> {
     const tab = browserManager.getTab(game);
+
     if (!tab) {
       throw new NotFoundError(ErrorCodes.ERR_010);
     }
@@ -56,47 +68,64 @@ export const gameServices = {
       await tab.reload();
     }
 
-    const data = await tab.evaluate(() => {
+    const data: GameStatus = await tab.evaluate(() => {
       const getInnerText = (selector: string) => {
         let ele = document.querySelector(selector);
         return (ele as HTMLElement)?.innerText;
       };
 
-      const players = [
-        "#board-layout-player-top",
-        "#board-layout-player-bottom",
-      ];
+      const gameOverModal = document.querySelector(".game-over-modal-content");
 
-      const playerDetails = players.map((player) => {
-        const username = getInnerText(
-          player + " " + 'div[data-test-element="user-tagline-username"]'
-        );
-        const title =
-          getInnerText(player + " " + ".cc-user-title-component") ?? "Untitled";
-        const rating = getInnerText(player + " " + ".cc-user-rating-white");
+      const playerSelectors = {
+        black: "#board-layout-player-top",
+        white: "#board-layout-player-bottom",
+      };
+      const dataSelectors = {
+        username: 'div[data-test-element="user-tagline-username"]',
+        title: ".cc-user-title-component",
+        totalMoves_1: ".timestamps-with-base-time > div:nth-last-child(1)",
+        totalMoves_2: ".timestamps-with-base-time > div:nth-last-child(2)",
+        totalMovesAttribute: "data-whole-move-number",
+        currentMove: ".black-move",
+        rating: gameOverModal ? ".rating-score-rating" : ".cc-user-rating-white",
+        result: ".game-over-header-header",
+        score: "#board-layout-evaluation span.evaluation-bar-score",
+      };
+
+      const playerDetails: PlayerDetails[] = Object.values(playerSelectors).map((player) => {
+        const username = getInnerText(`${player} ${dataSelectors.username}`);
+        const title = getInnerText(`${player} ${dataSelectors.title}`) ?? "Untitled";
+        const rating = getInnerText(`${player} ${dataSelectors.rating}`);
         return {
           username,
-          title,
           rating,
-          player: player === "#board-layout-player-top" ? "Black" : "White",
+          title,
+          player: player === playerSelectors.black ? "Black" : "White",
         };
       });
 
-      // let moveCount =
-      //   document
-      //     .querySelector(".timestamps-with-base-time > div:nth-last-child(1)")
-      //     ?.getAttribute("data-whole-move-number") ??
-      //   document
-      //     .querySelector(".timestamps-with-base-time > div:nth-last-child(2)")
-      //     ?.getAttribute("data-whole-move-number");
+      // Total moves
+      const totalMoves =
+        document.querySelector(dataSelectors.totalMoves_1)?.getAttribute(dataSelectors.totalMovesAttribute) ??
+        document.querySelector(dataSelectors.totalMoves_2)?.getAttribute(dataSelectors.totalMovesAttribute);
 
-      let result = getInnerText(".game-over-header-header")?.replace("\n", " ");
+      // Get current player
+      const totalMovesElement = document.querySelector(dataSelectors.totalMoves_1)?.getAttribute(dataSelectors.totalMovesAttribute)
+        ? document.querySelector(dataSelectors.totalMoves_1)
+        : document.querySelector(dataSelectors.totalMoves_2);
+      const currentTurn: Player = totalMovesElement?.querySelector(dataSelectors.currentMove) ? "White" : "Black";
 
-      const score = getInnerText(
-        "#board-layout-evaluation span.evaluation-bar-score"
-      );
-      return { players: playerDetails, score, result };
+      const score = getInnerText(dataSelectors.score);
+      const result = getInnerText(dataSelectors.result)?.replace("\n", " ");
+      return {
+        players: playerDetails,
+        totalMoves,
+        currentTurn,
+        score,
+        result,
+      };
     });
+
     return data;
   },
 };

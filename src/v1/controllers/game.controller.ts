@@ -1,17 +1,9 @@
 import { NextFunction, Request, Response } from "express";
-import {
-  BadRequestError,
-  InternalServerError,
-  RedirectAPIError,
-} from "../../utils/classes/Errors";
+import { BadRequestError, RedirectAPIError } from "../../utils/classes/Errors";
 import { ErrorCodes, Status, SuccessCodes } from "../../utils/errorCodes";
 import { gameServices } from "../services/game.service";
 
-export const trackGame = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
+export const trackGame = async (req: Request, res: Response, next: NextFunction) => {
   const { game } = req.query;
   try {
     if (!game) {
@@ -28,25 +20,16 @@ export const trackGame = async (
   }
 };
 
-export const getGameStatus = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
+export const getGameStatus = async (req: Request, res: Response, next: NextFunction) => {
   const { game, reload } = req.query;
   try {
     if (!game) {
       throw new BadRequestError(ErrorCodes.ERR_009);
     }
 
-    const gameStatus = await gameServices.getGameStatus(
-      game as string,
-      reload as string
-    );
+    const gameStatus = await gameServices.getGameStatus(game as string, reload as string);
 
-    res
-      .status(Status.Success)
-      .json({ message: SuccessCodes.SUCCESS_003, data: gameStatus });
+    res.status(Status.Success).json({ message: SuccessCodes.SUCCESS_003, data: gameStatus });
   } catch (error) {
     next(error);
   }

@@ -1,26 +1,13 @@
 import { NextFunction, Request, Response } from "express";
 import { ErrorCodes, Status } from "../../utils/errorCodes";
-import {
-  BadRequestError,
-  ForbiddenError,
-  InternalServerError,
-  NotFoundError,
-  UnauthorizedError,
-} from "../../utils/classes/Errors";
+import { BadRequestError, ForbiddenError, InternalServerError, NotFoundError, UnauthorizedError } from "../../utils/classes/Errors";
 
 // For invalid routes and methods
 export const invalidRouteHandler = (req: Request, res: Response) => {
-  res
-    .status(Status.NotFound)
-    .json({ error: ErrorCodes.ERR_004, method: req.method, url: req.url });
+  res.status(Status.NotFound).json({ error: ErrorCodes.ERR_004, method: req.method, url: req.url });
 };
 
-export const globalErrorHandler = (
-  error: any,
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
+export const globalErrorHandler = (error: any, req: Request, res: Response, next: NextFunction) => {
   if (error instanceof SyntaxError && "body" in error) {
     res.status(Status.BadRequest).json({ error: ErrorCodes.ERR_001 });
     return;
@@ -59,7 +46,5 @@ export const globalErrorHandler = (
     return;
   }
 
-  res
-    .status(Status.InternalServerError)
-    .json({ error: ErrorCodes.ERR_005, message: (error as any).message });
+  res.status(Status.InternalServerError).json({ error: ErrorCodes.ERR_005, message: (error as any).message });
 };
