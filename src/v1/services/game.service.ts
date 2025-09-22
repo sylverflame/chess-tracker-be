@@ -16,6 +16,7 @@ type GameStatus = {
   players: PlayerDetails[];
   totalMoves?: string | null;
   currentTurn: Player;
+  PGN: string;
   score: string;
   result?: string;
 };
@@ -83,6 +84,7 @@ export const gameServices = {
       const dataSelectors = {
         username: 'div[data-test-element="user-tagline-username"]',
         title: ".cc-user-title-component",
+        PGN: ".timestamps-with-base-time",
         totalMoves_1: ".timestamps-with-base-time > div:nth-last-child(1)",
         totalMoves_2: ".timestamps-with-base-time > div:nth-last-child(2)",
         totalMovesAttribute: "data-whole-move-number",
@@ -92,6 +94,7 @@ export const gameServices = {
         score: "#board-layout-evaluation span.evaluation-bar-score",
       };
 
+      // Player details
       const playerDetails: PlayerDetails[] = Object.values(playerSelectors).map((player) => {
         const username = getInnerText(`${player} ${dataSelectors.username}`);
         const title = getInnerText(`${player} ${dataSelectors.title}`) ?? "Untitled";
@@ -115,12 +118,21 @@ export const gameServices = {
         : document.querySelector(dataSelectors.totalMoves_2);
       const currentTurn: Player = totalMovesElement?.querySelector(dataSelectors.currentMove) ? "White" : "Black";
 
+      // Extract score
       const score = getInnerText(dataSelectors.score);
+
+      // Final result if game over modal is present
       const result = getInnerText(dataSelectors.result)?.replace("\n", " ");
+
+      // Extract PGN - Remove seconds and minutes - TODO - Add logic for hours as well
+      let PGN = document.querySelector(dataSelectors.PGN)?.textContent?.replace(/(?:\d+m\s*)?\d+(?:\.\d+)?s/g, "") ?? "";
+      PGN = PGN.replace(/\s+/g, " ").trim();
+
       return {
         players: playerDetails,
         totalMoves,
         currentTurn,
+        PGN,
         score,
         result,
       };
