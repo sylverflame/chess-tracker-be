@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { ErrorCodes, Status } from "../../utils/errorCodes";
 import { BadRequestError, ForbiddenError, InternalServerError, NotFoundError, UnauthorizedError } from "../../utils/classes/Errors";
+import { ZodError } from "zod";
 
 // For invalid routes and methods
 export const invalidRouteHandler = (req: Request, res: Response) => {
@@ -13,10 +14,10 @@ export const globalErrorHandler = (error: any, req: Request, res: Response, next
     return;
   }
 
-  //   if (error instanceof ZodError) {
-  //     res.status(Status.BadRequest).json({ error: error.flatten() });
-  //     return;
-  //   }
+  if (error instanceof ZodError) {
+    res.status(Status.BadRequest).json({ error: error.flatten() });
+    return;
+  }
 
   if (error.message.includes("Failed query")) {
     res.status(Status.InternalServerError).json({ error: error.message });
